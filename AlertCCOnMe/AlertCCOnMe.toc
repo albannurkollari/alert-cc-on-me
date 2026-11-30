@@ -17,6 +17,7 @@ Data\CastableCC.lua
 Modules\SpellList.lua
 Modules\CastEval.lua
 Modules\Sound.lua
+Modules\Speech.lua
 Modules\Display.lua
 Modules\CastWatcher.lua
 Modules\Probe.lua

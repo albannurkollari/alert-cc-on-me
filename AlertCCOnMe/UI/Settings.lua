@@ -13,7 +13,7 @@ local sectionHeaders = {} -- class token or UNCATEGORIZED -> header initializer
 local rowSection = {} -- spellID -> section its row sits in
 local isRow = {} -- row initializer -> true
 
--- `section` is nil for root keys, else "Zones" / "Visual" / "Sound". `onChange` also
+-- `section` is nil for root keys, else "Zones" / "Visual" / "Sound" / "Speech". `onChange` also
 -- gets the new value, after the settings are applied.
 local function Register(section, key, label, varType, onChange)
 	local tbl = section and ns.db[section] or ns.db
@@ -43,11 +43,12 @@ local function Slider(section, key, label, minValue, maxValue, step, tooltip, fo
 	Settings.CreateSlider(category, setting, options, tooltip)
 end
 
+-- `entries` may be a function, for lists read when the dropdown opens.
 local function Dropdown(section, key, label, entries, tooltip, onChange)
 	local setting = Register(section, key, label, Settings.VarType.String, onChange)
 	local function GetOptions()
 		local container = Settings.CreateControlTextContainer()
-		for _, entry in ipairs(entries) do
+		for _, entry in ipairs(type(entries) == "function" and entries() or entries) do
 			container:Add(entry.Value, entry.Text, entry.Tooltip)
 		end
 		return container:GetData()
@@ -252,6 +253,14 @@ function SettingsUI.Register()
 	Dropdown("Sound", "Alert", L.OptSoundFile, ns.AlertSounds, L.OptSoundFileTip, function(value)
 		ns.Sound.Play(value, ns.db.Sound.Channel)
 	end)
+
+	Header(layout, L.SectionSpeech)
+	Checkbox("Speech", "Enabled", L.OptSpeech, L.OptSpeechTip)
+	Dropdown("Speech", "Voice", L.OptSpeechVoice, ns.Speech.VoiceOptions, L.OptSpeechVoiceTip, function()
+		ns.Speech.Preview()
+	end)
+	Slider("Speech", "Rate", L.OptSpeechRate, -10, 10, 1)
+	Slider("Speech", "Volume", L.OptSpeechVolume, 0, 100, 5)
 
 	RegisterSpellList()
 	Settings.RegisterAddOnCategory(category)

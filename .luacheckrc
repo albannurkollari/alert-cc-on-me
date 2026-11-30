@@ -16,7 +16,8 @@ globals = {
 -- WoW API the addon reads.
 read_globals = {
 	"C_AddOnProfiler", "C_AddOns", "C_ClassColor", "C_NamePlate", "C_PvP", "C_RestrictedActions",
-	"C_CurveUtil", "C_Secrets", "C_StringUtil", "C_VoiceChat", "C_Spell", "C_Timer", "CANCEL", "CreateFrame", "CreateSettingsButtonInitializer",
+	"C_CurveUtil", "C_Secrets", "C_Spell", "C_Timer", "C_TTSSettings", "C_VoiceChat", "CANCEL", "CreateFrame",
+	"CreateSettingsButtonInitializer",
 	"CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "Enum", "GetAddOnMemoryUsage",
 	"GetBuildInfo", "GetClassAtlas", "GetTime", "InCombatLockdown", "IsInInstance", "issecretvalue",
 	"IsShiftKeyDown", "LOCALIZED_CLASS_NAMES_FEMALE", "LOCALIZED_CLASS_NAMES_MALE",

@@ -19,7 +19,7 @@ local function boom(op)
 		error("secret value misuse: " .. op, 2)
 	end
 end
-for _, op in ipairs({ "__index", "__newindex", "__concat", "__add", "__sub", "__mul", "__div",
+for _, op in ipairs({ "__index", "__newindex", "__add", "__sub", "__mul", "__div",
 	"__mod", "__unm", "__pow", "__lt", "__le", "__call", "__len", "__tostring" }) do
 	secretMeta[op] = boom(op)
 end
@@ -36,6 +36,10 @@ function M.reveal(value)
 		return s.value
 	end
 	return value
+end
+-- As in game: joining a secret into a string gives a secret string.
+secretMeta.__concat = function(a, b)
+	return M.secret(tostring(M.reveal(a)) .. tostring(M.reveal(b)))
 end
 function issecretvalue(value)
 	return type(value) == "table" and secrets[value] ~= nil
@@ -163,6 +167,28 @@ function PlaySoundFile(soundFile, channel)
 	assert(type(soundFile) == "number", "only game sound file IDs, got " .. tostring(soundFile))
 	M.sounds[#M.sounds + 1] = "file:" .. soundFile
 end
+
+-- Secret-accepting, like the game's (AllowedWhenTainted).
+C_CurveUtil = {
+	EvaluateColorValueFromBoolean = function(bool, ifTrue, ifFalse)
+		assert(bool ~= nil, "EvaluateColorValueFromBoolean needs a boolean")
+		local value = M.reveal(bool) and M.reveal(ifTrue) or M.reveal(ifFalse)
+		if issecretvalue(bool) or issecretvalue(ifTrue) or issecretvalue(ifFalse) then
+			return M.secret(value)
+		end
+		return value
+	end,
+}
+M.speech = {}
+M.ttsVoices = { { voiceID = 3, name = "Microsoft David" }, { voiceID = 7, name = "Microsoft Zira" } }
+C_VoiceChat = {
+	GetTtsVoices = function() return M.ttsVoices end,
+	SpeakText = function(voiceID, text, rate, volume, overlap)
+		assertNoSecrets("SpeakText", voiceID, rate, volume, overlap)
+		M.speech[#M.speech + 1] = { voiceID = voiceID, text = M.reveal(text), secret = issecretvalue(text),
+			rate = rate, volume = volume }
+	end,
+}
 
 local function U(unit)
 	return M.units[unit]
