@@ -3,7 +3,8 @@ Alert CC On Me warns you **while** an enemy is casting crowd control at you (Pol
 ## Features
 
 - **On-screen alert:** "Polymorph on YOU!" appears only when the cast is crowd control *and* aimed at you, in arena too.
-- **Alert sound:** pick one of the game's own sounds (raid warning, boss whisper, ready check, alarm clock...). The addon ships no audio, so it stays tiny.
+- **Alert sound:** pick one of the game's own sounds (raid warning, war horns, drums, gongs, bells, alarms...). The addon ships no audio, so it stays tiny.
+- **Voice callout (opt-in):** "Polymorph on you", spoken by a text-to-speech voice installed on your computer. It works in arena too, where the sound can't.
 - **Spell list by class:** each crowd-control spell sits under its caster's class. Turn spells on or off, remove them, or add your own (`/accm add 12345 monk`).
 - **Choose where it runs:** open world, arena, battleground and dungeon each have their own on/off setting.
 - **Movable and scalable:** `/accm move`, then Shift+drag to move, Shift+mouse wheel to scale, right-click to lock.
@@ -11,7 +12,7 @@ Alert CC On Me warns you **while** an enemy is casting crowd control at you (Pol
 
 ## How it works
 
-Since Midnight, the game hands addons enemy cast data as secret values that an addon can pass to the UI but cannot read. The alert is drawn straight from the game's own answers to "is it crowd control?" and "is it aimed at me?", so it shows only when both are true. The sound needs a readable spell, so in arena and other restricted content it plays only for spells the game keeps readable, unless you pick the any-cast sound mode; the on-screen alert works everywhere.
+Since Midnight, the game hands addons enemy cast data as secret values that an addon can pass to the UI but cannot read. The alert is drawn straight from the game's own answers to "is it crowd control?" and "is it aimed at me?", so it shows only when both are true. The sound needs a readable spell, so in arena and other restricted content it plays only for spells the game keeps readable, unless you pick the any-cast sound mode. The voice callout and the on-screen alert work everywhere: the game itself decides from the hidden answers whether the voice is heard.
 
 Keep enemy nameplates turned on: they're how the addon sees nearby enemies.
 

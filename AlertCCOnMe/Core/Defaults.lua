@@ -93,6 +93,15 @@ ns.Defaults = {
 		Throttle = 1.0,
 	},
 
+	-- Spoken callout through the game's text-to-speech; the only sound that works in arena.
+	Speech = {
+		Enabled = false,
+		-- A voice name from C_VoiceChat.GetTtsVoices; "" uses the game's TTS voice.
+		Voice = "",
+		Rate = 0,
+		Volume = 100,
+	},
+
 	-- Player edits to the CC spell list; see Modules/SpellList.lua.
 	SpellList = {},
 }

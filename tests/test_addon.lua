@@ -630,3 +630,77 @@ T["zone toggles: alerts run only where enabled"] = function()
 	eq(zone, "Dungeon", "zone key")
 	eq(active, true, "active")
 end
+
+T["voice: off by default, even for 1.0.0's voice setting"] = function()
+	AlertCCOnMeDB = { Sound = { Voice = true } }
+	boot()
+	eq(ns.db.Speech.Enabled, false, "voice is opt-in")
+	M.instanceType = "arena"
+	M.units.arena1 = { hostile = true, isPlayer = true, unitTargetIsMe = S(true),
+		cast = polyCast({ secret = true, onMeSecret = true }) }
+	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
+	eq(#M.speech, 0, "nothing spoken")
+end
+
+T["voice: in arena the hidden answers set the volume, so only casts at me are heard"] = function()
+	boot()
+	ns.db.Speech.Enabled = true
+	M.instanceType = "arena"
+	M.units.arena1 = { hostile = true, isPlayer = true, unitTargetIsMe = S(true),
+		cast = polyCast({ secret = true, onMeSecret = true }) }
+	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
+	eq(#M.speech, 1, "one callout")
+	assert(M.speech[1].secret, "the addon only ever handles secret text")
+	eq(M.speech[1].text, '<volume level="100">Polymorph on you</volume>', "full volume, spell named")
+	eq(M.speech[1].voiceID, 3, "first installed voice without a game TTS voice")
+
+	M.units.arena2 = { hostile = true, isPlayer = true, unitTargetIsMe = S(false),
+		cast = polyCast({ secret = true, onMeSecret = true, onMe = false }) }
+	M.fireUnit("UNIT_SPELLCAST_START", "arena2")
+	eq(M.speech[2].text, '<volume level="000">Polymorph on you</volume>', "a teammate's CC is silent")
+
+	-- Frostbolt at me: the CC answer folds into the same volume.
+	M.units.arena3 = { hostile = true, isPlayer = true, unitTargetIsMe = S(true),
+		cast = polyCast({ secret = true, onMeSecret = true, spellID = 116 }) }
+	M.fireUnit("UNIT_SPELLCAST_START", "arena3")
+	eq(M.speech[3].text:sub(1, 20), '<volume level="000">', "non-CC at me is silent with RequireCC")
+	eq(#M.sounds, 0, "the game sound still can't play here")
+end
+
+T["voice: open world speaks once per cast, not again on retarget"] = function()
+	boot()
+	ns.db.Speech.Enabled = true
+	ns.db.Speech.Rate, ns.db.Speech.Volume = 3, 80
+	M.units.target = { hostile = true, isPlayer = true, unitTargetIsMe = true, cast = polyCast() }
+	M.fireUnit("UNIT_SPELLCAST_START", "target")
+	eq(#M.speech, 1, "spoken on cast start")
+	eq(M.speech[1].text, '<volume level="100">Polymorph on you</volume>', "readable cast at me")
+	eq(M.speech[1].rate, 3, "speech rate")
+	eq(M.speech[1].volume, 80, "voice volume")
+	eq(#M.sounds, 1, "the game sound plays alongside")
+	M.fire("PLAYER_TARGET_CHANGED")
+	eq(#M.speech, 1, "re-reading the cast doesn't speak it again")
+end
+
+T["voice: picker lists installed voices and speaks a sample; test previews"] = function()
+	boot()
+	local entries = ns.Speech.VoiceOptions()
+	eq(#entries, 3, "game default plus installed voices")
+	eq(entries[1].Value, "", "game's TTS voice first")
+	eq(entries[3].Value, "Microsoft Zira", "installed voice")
+
+	local setting = M.settings.AlertCCOnMe_Speech_Voice
+	setting.tbl.Voice = "Microsoft Zira"
+	setting:cb("Microsoft Zira")
+	eq(M.speech[1].voiceID, 7, "picked voice")
+	eq(M.speech[1].text, "Polymorph on you", "sample")
+
+	SlashCmdList.ALERTCCONME("test")
+	eq(#M.speech, 1, "test stays quiet while the voice is off")
+	ns.db.Speech.Enabled = true
+	SlashCmdList.ALERTCCONME("test")
+	eq(#M.speech, 2, "test previews the voice when on")
+
+	M.ttsVoices = {}
+	eq(ns.Speech.Preview(), false, "no voices installed: nothing to speak, no error")
+end

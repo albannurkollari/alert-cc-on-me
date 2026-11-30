@@ -29,6 +29,9 @@ end
 function ns.RunTest()
 	ns.Display.ShowTest(3)
 	ns.Sound.Play(ns.db.Sound.Alert, ns.db.Sound.Channel)
+	if ns.db.Speech.Enabled then
+		ns.Speech.Preview()
+	end
 end
 
 local function SetLocked(locked)
@@ -82,9 +85,10 @@ local function HandleSlash(message)
 		Util.Print(ns.db.Enabled and L.Enabled or L.Disabled)
 	elseif command == "status" then
 		local zone, active = ns.CastWatcher.ZoneState()
-		Util.Print(("enabled=%s zone=%s (%s) mode=%s preCast=%s sound=%s requireCC=%s"):format(
+		Util.Print(("enabled=%s zone=%s (%s) mode=%s preCast=%s sound=%s speech=%s requireCC=%s"):format(
 			tostring(ns.db.Enabled), zone or "other", active and "on" or "off", ns.db.Sound.Mode,
-			tostring(ns.db.Sound.PreCast), ns.db.Sound.Alert, tostring(ns.db.RequireCC)))
+			tostring(ns.db.Sound.PreCast), ns.db.Sound.Alert, tostring(ns.db.Speech.Enabled),
+			tostring(ns.db.RequireCC)))
 	else
 		Util.Print(L.Help)
 	end
