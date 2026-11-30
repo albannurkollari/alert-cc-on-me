@@ -109,7 +109,9 @@ local function DebugReport(unit, cast, eval, played)
 		tostring(eval.onMeReadable), tostring(played)))
 end
 
-function CastWatcher.Evaluate(unit, allowSound)
+-- `announce` only on cast start, so re-reading a cast (retarget, new nameplate) doesn't
+-- speak it twice: a spoken callout can't be throttled, since whether it was audible is secret.
+function CastWatcher.Evaluate(unit, allowSound, announce)
 	local db = ns.db
 	if not db.Enabled or not activeHere then
 		ns.Display.Hide(unit)
@@ -146,8 +148,8 @@ function CastWatcher.Evaluate(unit, allowSound)
 		return
 	end
 	ns.Display.Show(unit, cast, eval)
-	if allowSound and CastWatcher.speakTest then
-		ns.Sound.SpeakGated(cast, eval)
+	if announce and db.Speech.Enabled then
+		ns.Speech.Announce(cast, eval)
 	end
 
 	local played = false
@@ -161,7 +163,7 @@ end
 local function OnUnitEvent(self, event)
 	local unit = self.unit
 	if START_EVENTS[event] then
-		CastWatcher.Evaluate(unit, true)
+		CastWatcher.Evaluate(unit, true, true)
 	elseif STOP_EVENTS[event] then
 		-- A channel can follow a cast immediately; re-read instead of blindly hiding.
 		CastWatcher.Evaluate(unit, false)

@@ -7,7 +7,8 @@ A World of Warcraft Retail addon (Midnight, 12.1) that warns you **while** an en
 ## Features
 
 - **On-screen alert:** "Polymorph on YOU!" appears only when the cast is crowd control *and* aimed at you, in arena too.
-- **Alert sound:** pick one of the game's own sounds (raid warning, boss whisper, ready check, alarm clock...). The addon ships no audio, so it stays tiny.
+- **Alert sound:** pick one of the game's own sounds (raid warning, war horns, drums, gongs, bells, alarms...). The addon ships no audio, so it stays tiny.
+- **Voice callout (opt-in):** "Polymorph on you", spoken by a text-to-speech voice installed on your computer. It works in arena too, where the sound can't.
 - **Spell list by class:** each CC spell sits under its caster's class with the class icon and color. Turn spells on or off, remove them, or add your own (`/accm add 12345 monk`).
 - **Choose where it runs:** open world, arena, battleground and dungeon each have their own on/off setting.
 - **Movable and scalable:** `/accm move`, then Shift+drag to move, Shift+mouse wheel to scale, right-click to lock.
@@ -30,6 +31,9 @@ Sound can't be decided from a secret value, so by default the sound plays only w
 | On-screen alert | yes | yes |
 | Sound when crowd control is cast at you | yes | only for spells the game keeps readable |
 | Sound on any enemy cast (opt-in sound mode) | yes | yes |
+| Voice callout (opt-in) | yes | yes |
+
+The voice gets around this: the game's text-to-speech accepts secret text, so the addon builds the callout with a volume tag made from the two secret answers. The game speaks it at full volume when both are true and at zero otherwise, and the addon never learns which.
 
 `/accm probe` (run it in a Skirmish) lists which CC spells stay readable in arena.
 

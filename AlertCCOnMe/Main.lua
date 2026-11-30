@@ -29,6 +29,9 @@ end
 function ns.RunTest()
 	ns.Display.ShowTest(3)
 	ns.Sound.Play(ns.db.Sound.Alert, ns.db.Sound.Channel)
+	if ns.db.Speech.Enabled then
+		ns.Speech.Preview()
+	end
 end
 
 local function SetLocked(locked)
@@ -73,28 +76,6 @@ local function HandleSlash(message)
 	elseif command == "debug" then
 		ns.CastWatcher.SetDebug(not ns.CastWatcher.IsDebug())
 		Util.Print("debug " .. (ns.CastWatcher.IsDebug() and "on" or "off"))
-	elseif command == "speaktest" and rest == "check" then
-		-- Queued: expect "one", "two", silence, "four" if volume tags work.
-		local pick = C_CurveUtil.EvaluateColorValueFromBoolean
-		Util.Print(('speaktest check: true->%s false->%s tag=%s'):format(
-			tostring(pick(true, 1, 0)), tostring(pick(false, 1, 0)), '<volume level="' .. pick(true, 1, 0) .. '00">'))
-		-- PlayerIsSpellTarget is always secret, so any target gives a secret to test math on.
-		local okMath = pcall(function()
-			return pick(PlayerIsSpellTarget("target"), 1, 0) * pick(PlayerIsSpellTarget("target"), 1, 0) * 100
-		end)
-		-- PlaySound is documented untainted-only for secrets; this confirms it in game.
-		local okSound = pcall(PlaySound, 8959, "Master", false, false, nil, pick(PlayerIsSpellTarget("target"), 1, 0))
-		Util.Print(("speaktest check: secret math %s, secret PlaySound volume %s"):format(
-			tostring(okMath), tostring(okSound)))
-		local voice = C_VoiceChat.GetTtsVoices()[1].voiceID
-		-- "five": an inner volume tag overrides the outer one, so nesting can't combine two answers.
-		for _, text in ipairs({ "one", '<volume level="100">two</volume>', '<volume level="0">three</volume>', "four",
-			'<volume level="0"><volume level="100">five</volume></volume>', "six" }) do
-			C_VoiceChat.SpeakText(voice, text, 0, 100, false)
-		end
-	elseif command == "speaktest" then
-		ns.CastWatcher.speakTest = not ns.CastWatcher.speakTest
-		Util.Print("speaktest " .. (ns.CastWatcher.speakTest and "on" or "off"))
 	elseif command == "sound" then
 		ns.db.Sound.PreCast = not ns.db.Sound.PreCast
 		Util.Print(ns.db.Sound.PreCast and L.SoundOn or L.SoundOff)
@@ -104,9 +85,10 @@ local function HandleSlash(message)
 		Util.Print(ns.db.Enabled and L.Enabled or L.Disabled)
 	elseif command == "status" then
 		local zone, active = ns.CastWatcher.ZoneState()
-		Util.Print(("enabled=%s zone=%s (%s) mode=%s preCast=%s sound=%s requireCC=%s"):format(
+		Util.Print(("enabled=%s zone=%s (%s) mode=%s preCast=%s sound=%s speech=%s requireCC=%s"):format(
 			tostring(ns.db.Enabled), zone or "other", active and "on" or "off", ns.db.Sound.Mode,
-			tostring(ns.db.Sound.PreCast), ns.db.Sound.Alert, tostring(ns.db.RequireCC)))
+			tostring(ns.db.Sound.PreCast), ns.db.Sound.Alert, tostring(ns.db.Speech.Enabled),
+			tostring(ns.db.RequireCC)))
 	else
 		Util.Print(L.Help)
 	end
