@@ -146,6 +146,9 @@ function CastWatcher.Evaluate(unit, allowSound)
 		return
 	end
 	ns.Display.Show(unit, cast, eval)
+	if allowSound and CastWatcher.speakTest then
+		ns.Sound.SpeakGated(cast, eval)
+	end
 
 	local played = false
 	if allowSound and db.Sound.PreCast
