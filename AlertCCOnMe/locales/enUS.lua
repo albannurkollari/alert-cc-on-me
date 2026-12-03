@@ -13,6 +13,8 @@ ns.L = {
 	SoundOn = "pre-cast sound on.",
 	SoundOff = "pre-cast sound off.",
 	CombatLocked = "settings that need registration apply after combat.",
+	OnHold = "|cffff9900on hold since WoW 12.1.7:|r alerts can't show in arena. The game no longer lets addons check whether a hidden spell is crowd control. Alerts still work where the game shows enemy spells, such as most of the open world. See the addon's page for updates.",
+	CCBlocked = "|cffff9900the game hides enemy spells here, and since WoW 12.1.7 it won't tell addons whether they are crowd control, so no alert can show.|r",
 
 	-- Settings panel
 	CategoryName = "Alert CC On Me",
@@ -25,7 +27,7 @@ ns.L = {
 	OptLockedTip = "Uncheck to show the edit box: Shift + drag moves the alert, Shift + mouse wheel scales it, right-click locks it.",
 	OptScale = "Scale",
 	OptRequireCC = "Only crowd-control spells",
-	OptRequireCCTip = "When unchecked, any hostile cast aimed at you is shown (e.g. Chaos Bolt, Pyroblast).",
+	OptRequireCCTip = "When unchecked, any hostile cast aimed at you is shown (e.g. Chaos Bolt, Pyroblast). Since WoW 12.1.7 the game won't say whether a hidden spell is crowd control, so with this checked, alerts stay off in arena and wherever else enemy spells are hidden.",
 	OptPlayersOnly = "Only enemy players",
 	OptPlayersOnlyTip = "Ignore NPC casters. NPCs in dungeons can also cast CC at you.",
 	OptZoneWorld = "Open world",

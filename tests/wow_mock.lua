@@ -226,8 +226,13 @@ end
 M.spellNames = { [118] = "Polymorph", [28272] = "Polymorph", [5782] = "Fear", [118699] = "Fear", [33786] = "Cyclone" }
 C_Spell = {
 	GetSpellName = function(spellID) return M.spellNames[spellID] end,
+	-- 12.1.7 made this AllowedWhenUntainted: addon code passing a secret is refused.
+	-- M.secretCCAllowed brings back 12.1.5's AllowedWhenTainted.
 	IsSpellCrowdControl = function(spellID)
 		if issecretvalue(spellID) then
+			if not M.secretCCAllowed then
+				error("IsSpellCrowdControl: secret argument not allowed when tainted", 2)
+			end
 			return M.secret(M.ccSpells[M.reveal(spellID)] == true)
 		end
 		return M.ccSpells[spellID] == true

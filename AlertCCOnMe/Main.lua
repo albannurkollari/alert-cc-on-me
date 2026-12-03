@@ -128,5 +128,6 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 			version = "dev"
 		end
 		Util.Print(L.Loaded:format(version))
+		Util.Print(L.OnHold)
 	end
 end)
