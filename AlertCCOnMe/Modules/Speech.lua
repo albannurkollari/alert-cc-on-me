@@ -60,6 +60,10 @@ local function Gate(eval)
 	local pick = C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
 	local ifOnMe = 1
 	if ns.db.RequireCC then
+		-- No CC answer (refused since 12.1.7 for hidden spells): stay silent.
+		if eval.isCC == nil then
+			return nil
+		end
 		local ok, value = SafeCall(pick, eval.isCC, 1, 0)
 		if not ok then
 			return nil

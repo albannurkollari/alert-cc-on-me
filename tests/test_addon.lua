@@ -107,7 +107,8 @@ T["non-CC cast on me is hidden when RequireCC"] = function()
 	assert(visible("target"), "frostbolt shown when RequireCC off")
 end
 
-T["arena fully secret: visual works via secret gates, CONFIRMED stays silent"] = function()
+T["12.1.5 arena fully secret: visual works via secret gates, CONFIRMED stays silent"] = function()
+	M.secretCCAllowed = true
 	boot()
 	M.instanceType = "arena"
 	M.units.arena1 = { hostile = true, isPlayer = true, unitTargetIsMe = S(true),
@@ -120,13 +121,43 @@ T["arena fully secret: visual works via secret gates, CONFIRMED stays silent"] =
 	eq(#M.sounds, 0, "no confirmed sound possible")
 end
 
-T["arena fully secret: polymorph on teammate renders nothing"] = function()
+T["12.1.5 arena fully secret: polymorph on teammate renders nothing"] = function()
+	M.secretCCAllowed = true
 	boot()
 	M.instanceType = "arena"
 	M.units.arena1 = { hostile = true, isPlayer = true, unitTargetIsMe = S(false),
 		cast = polyCast({ secret = true, onMeSecret = true, onMe = false }) }
 	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
 	assert(not visible("arena1"), "hidden by secret gate")
+end
+
+T["12.1.7 arena: the refused CC check keeps alert and voice off and says why once"] = function()
+	boot()
+	ns.db.Speech.Enabled = true
+	M.instanceType = "arena"
+	M.units.arena1 = { hostile = true, isPlayer = true, unitTargetIsMe = S(true),
+		cast = polyCast({ secret = true, onMeSecret = true }) }
+	local before = #M.chat
+	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
+	assert(not visible("arena1"), "no CC answer, no alert")
+	eq(#M.speech, 0, "no voice")
+	eq(#M.chat, before + 1, "one notice")
+	assert(M.chat[#M.chat]:find("12.1.7", 1, true), "the notice names the patch")
+	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
+	eq(#M.chat, before + 1, "not repeated in the same arena")
+	M.fire("PLAYER_ENTERING_WORLD")
+	M.fireUnit("UNIT_SPELLCAST_START", "arena1")
+	eq(#M.chat, before + 2, "again after the next loading screen")
+end
+
+
+T["12.1.7 login says the addon is on hold"] = function()
+	boot()
+	local found = false
+	for _, line in ipairs(M.chat) do
+		found = found or line:find("on hold since WoW 12.1.7", 1, true) ~= nil
+	end
+	assert(found, "on-hold notice printed at login")
 end
 
 T["arena ANY_PLAYER_CAST mode plays on secret casts"] = function()
@@ -642,7 +673,8 @@ T["voice: off by default, even for 1.0.0's voice setting"] = function()
 	eq(#M.speech, 0, "nothing spoken")
 end
 
-T["voice: in arena the hidden answers set the volume, so only casts at me are heard"] = function()
+T["12.1.5 voice: in arena the hidden answers set the volume, so only casts at me are heard"] = function()
+	M.secretCCAllowed = true
 	boot()
 	ns.db.Speech.Enabled = true
 	M.instanceType = "arena"
