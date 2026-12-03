@@ -27,6 +27,8 @@ local UPDATE_EVENTS = {
 
 local watchers = {}
 local debugEnabled = false
+-- Once per loading screen, so a blocked arena says why it stays quiet without spamming chat.
+local blockedNotified = false
 
 -- IsInInstance's type -> db.Zones key.
 local ZONE_OF_INSTANCE = { none = "World", arena = "Arena", pvp = "Battleground", party = "Dungeon" }
@@ -141,6 +143,10 @@ function CastWatcher.Evaluate(unit, allowSound, announce)
 	end
 
 	local eval = CastEval.Evaluate(unit, cast)
+	if eval.ccBlocked and db.RequireCC and not blockedNotified then
+		blockedNotified = true
+		Util.Print(ns.L.CCBlocked)
+	end
 	-- A readable "no" needs no frame; only hidden values need the alpha-gated one.
 	if eval.onMeReadable == false or (db.RequireCC and eval.isCCReadable == false) then
 		ns.Display.Hide(unit)
@@ -230,6 +236,7 @@ globalFrame:SetScript("OnEvent", function(_, event, unit)
 			CastWatcher.Rescan(unit, false)
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
+		blockedNotified = false
 		ns.Display.HideAll()
 		CastWatcher.RescanAll()
 	end

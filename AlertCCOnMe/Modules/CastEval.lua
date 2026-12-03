@@ -83,6 +83,8 @@ function CastEval.Evaluate(unit, cast)
 	if okCC then
 		result.isCC = isCC
 	end
+	-- Since 12.1.7 the game refuses the CC check for a hidden spell, so isCC stays unset.
+	result.ccBlocked = not okCC and IsSecret(cast.spellID)
 
 	local okMe, onMe = SafeCall(PlayerIsSpellTarget, unit)
 	if okMe then
